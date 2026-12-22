@@ -1,0 +1,73 @@
+# irem72 S0: the OOC file list of the board module `m72` (via synth/stubs/m72_ooc_top.sv). One line per file: <kind> <path>.
+#   kind: sv = read_verilog -sv, v = read_verilog (plain Verilog-2001), stub = our file under synth/stubs (relative to this repo).
+# Paths: upstream files are relative to the upstream checkout (~/Arcade-IremM72_MiSTer, or the trimmed copy).
+# NOT in the list on purpose: Arcade-IremM72.sv (emu), sys/*, pll*, sdram.sv (replaced by the DDR2 bridge), rom.sv (rom_loader, replaced by the app loader),
+# hiscore.sv, joy_db15.sv, savestate_ui.sv, jtframe_resync.v (video resync, emu level), pause.v (unused), mcu_emulator.sv is IN (mcu.sv instantiates it),
+# savestates.sv + memory_stream.sv (replaced by stubs/ssbus_stub.sv), tv80_auto_ss.sv + jt51_auto_ss.sv (USE_AUTO_SS is not defined: plain tv80 + jt51 below).
+sv  rtl/m72_pkg.sv
+sv  rtl/ddram.sv
+stub synth/stubs/ssbus_stub.sv
+stub synth/stubs/altsyncram.v
+sv  rtl/ram.sv
+sv  rtl/dpramv.sv
+sv  rtl/jtframe_frac_cen.v
+sv  rtl/kna6034201.v
+sv  rtl/kna70h015.sv
+sv  rtl/kna91h014.v
+sv  rtl/pal.sv
+sv  rtl/m72_pic.sv
+sv  rtl/board_b_d_layer.sv
+sv  rtl/board_b_d_sdram.sv
+sv  rtl/board_b_d.sv
+sv  rtl/sprite.sv
+sv  rtl/sound.sv
+sv  rtl/sample_rom.sv
+sv  rtl/dualport_mailbox.sv
+sv  rtl/mcu_emulator.sv
+sv  rtl/mcu.sv
+sv  rtl/v30/v30u_ss_pkg.sv
+sv  rtl/v30/v30u_ucrom.sv
+sv  rtl/v30/v30u_biu.sv
+sv  rtl/v30/v30u_eu.sv
+sv  rtl/v30/v30_core.sv
+sv  rtl/v30/v30_bus.sv
+sv  rtl/nu8051/nu8051_ss_pkg.sv
+sv  rtl/nu8051/nu8051_iram.sv
+sv  rtl/nu8051/nu8051_alu.sv
+sv  rtl/nu8051/nu8051_sfr.sv
+sv  rtl/nu8051/nu8051_ports.sv
+sv  rtl/nu8051/nu8051_timer.sv
+sv  rtl/nu8051/nu8051_uart.sv
+sv  rtl/nu8051/nu8051_irq.sv
+sv  rtl/nu8051/nu8051_seq.sv
+sv  rtl/nu8051/nu8051_core.sv
+v   rtl/tv80/tv80_mcode.v
+v   rtl/tv80/tv80_alu.v
+v   rtl/tv80/tv80_reg.v
+v   rtl/tv80/tv80_core.v
+v   rtl/tv80/tv80s.v
+v   rtl/jt51/jt51_acc.v
+v   rtl/jt51/jt51_eg.v
+v   rtl/jt51/jt51_exp2lin.v
+v   rtl/jt51/jt51_exprom.v
+v   rtl/jt51/jt51_kon.v
+v   rtl/jt51/jt51_lfo.v
+v   rtl/jt51/jt51_lin2exp.v
+v   rtl/jt51/jt51_mmr.v
+v   rtl/jt51/jt51_mod.v
+v   rtl/jt51/jt51_noise_lfsr.v
+v   rtl/jt51/jt51_noise.v
+v   rtl/jt51/jt51_op.v
+v   rtl/jt51/jt51_pg.v
+v   rtl/jt51/jt51_phinc_rom.v
+v   rtl/jt51/jt51_phrom.v
+v   rtl/jt51/jt51_pm.v
+v   rtl/jt51/jt51_reg.v
+v   rtl/jt51/jt51_sh.v
+v   rtl/jt51/jt51_timers.v
+v   rtl/jt51/jt51_reg_ch.v
+v   rtl/jt51/jt51_csr_op.v
+v   rtl/jt51/jt51.v
+sv  sys/iir_filter.v
+sv  rtl/m72.v
+stub synth/stubs/m72_ooc_top.sv

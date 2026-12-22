@@ -1,0 +1,34 @@
+Irem M72 / M84 core for TRX64U-MultiCore: licences of the parts.
+
+No game data is in this repository or in a release: no program, graphics or sound ROM, no MRA-assembled .rom, no MCU dump.
+The user supplies the games. (app/lib/irem72dip.h holds the MRAs' default DIP switch numbers and game names only.)
+
+This repository does NOT contain the upstream machine sources. The build scripts fetch Arcade-IremM72_MiSTer at the pinned
+commit and apply their edits (synth/prep_src.py) to a copy; the edit strings quote upstream lines and are offered under the
+terms of the files they edit.
+
+Licences as the files state them ("none stated" = no notice in the file)
+
+  Part (in the built core)                                      Licence
+  upstream board files (m72, board_b_d*, sprite, sound, ...)    GPL-2.0-or-later (file headers, Martin Donlon)
+  rtl/jt51 (upstream tree)                                      GPL-3.0-or-later (Jose Tejada)
+  rtl/tv80 (upstream tree)                                      MIT-style permission notice (Guy Hutchison)
+  VHDL V30, upstream commit 06fcfaf, rtl/v30/*.vhd              none stated; see "Open question"
+  TRX64U-MultiCore host and copied patterns                     GPL-3.0-or-later (Alex Damhuis)
+  this repository's files                                       as their SPDX line says (GPL-3.0-or-later, some
+                                                                GPL-2.0-or-later); without one: GPL-3.0-or-later (LICENSE)
+  Read by the build but not instantiated: rtl/nu8051 (none stated), sys/iir_filter.v (GPL-2.0-or-later).
+  Not used: the newer SystemVerilog V30 of the pinned commit.
+
+The upstream repository's own LICENSE file is the GNU GPL version 2.
+
+Open question (not settled)
+
+  The six VHDL files of the V30 (registerpackage, export, bus_savestates, reg_savestates, divider, cpu) carry no licence or
+  copyright header. The upstream repository they are taken from, and RobertPeip's WonderSwan_MiSTer where they come from, ship a
+  GPL version 2 LICENSE text; we found no "or later" grant for these files. The same bitstream holds jt51 and the host, which
+  are GPL-3.0-or-later. If the V30 files are GPL-2.0-only, that combination is not permitted. Upstream's own releases that used
+  this CPU combined it with jt51 in the same way, which is not a licence grant. We state this openly and will change or remove
+  the part if a rights holder says so.
+
+Rights holders who see a problem with any part listed here: please open an issue, and we remove the part concerned.

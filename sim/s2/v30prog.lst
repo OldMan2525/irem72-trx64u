@@ -1,0 +1,217 @@
+     1                                  ; irem72 S2 bench program: hand-written V30 test (NASM, 186 ops). Loaded at physical 0x01000 (CS=0x0100, org 0). Own code, no game data.
+     2                                  ; Data at DS=SS=0x5000 (physical 0x50000). Every result is stored with a memory write, so the bus WRITE trace is the register/flag dump.
+     3                                  bits 16
+     4                                  cpu 186
+     5                                  org 0
+     6                                  start:
+     7 00000000 FA                          cli
+     8 00000001 31C0                        xor ax, ax
+     9 00000003 8EC0                        mov es, ax
+    10 00000005 26C7068000[0502]            mov word [es:0x80], hwint        ; vector 0x20 (hardware INT from the PIC model)
+    11 0000000C 26C70682000001              mov word [es:0x82], 0x0100
+    12 00000013 26C7068400[0102]            mov word [es:0x84], swint        ; vector 0x21 (INT 21h)
+    13 0000001A 26C70686000001              mov word [es:0x86], 0x0100
+    14 00000021 B80050                      mov ax, 0x5000
+    15 00000024 8ED8                        mov ds, ax
+    16 00000026 8ED0                        mov ss, ax
+    17 00000028 BC0010                      mov sp, 0x1000
+    18                                      ; --- ALU, flags
+    19 0000002B B83412                      mov ax, 0x1234
+    20 0000002E BBFF00                      mov bx, 0x00ff
+    21 00000031 01D8                        add ax, bx
+    22 00000033 A30000                      mov [0x00], ax
+    23 00000036 9C                          pushf
+    24 00000037 59                          pop cx
+    25 00000038 890E0200                    mov [0x02], cx
+    26 0000003C 2D0002                      sub ax, 0x0200
+    27 0000003F A30400                      mov [0x04], ax
+    28 00000042 9C                          pushf
+    29 00000043 59                          pop cx
+    30 00000044 890E0600                    mov [0x06], cx
+    31 00000048 B80080                      mov ax, 0x8000
+    32 0000004B 83F801                      cmp ax, 1
+    33 0000004E 9C                          pushf
+    34 0000004F 59                          pop cx
+    35 00000050 890E0800                    mov [0x08], cx
+    36 00000054 F9                          stc
+    37 00000055 B80500                      mov ax, 5
+    38 00000058 83D007                      adc ax, 7
+    39 0000005B A30A00                      mov [0x0a], ax
+    40 0000005E 83D803                      sbb ax, 3
+    41 00000061 A30C00                      mov [0x0c], ax
+    42 00000064 F7D8                        neg ax
+    43 00000066 A30E00                      mov [0x0e], ax
+    44 00000069 B8F300                      mov ax, 0x00f3
+    45 0000006C B311                        mov bl, 0x11
+    46 0000006E F6E3                        mul bl
+    47 00000070 A31000                      mov [0x10], ax
+    48 00000073 B8E803                      mov ax, 1000
+    49 00000076 B307                        mov bl, 7
+    50 00000078 F6F3                        div bl
+    51 0000007A A31200                      mov [0x12], ax
+    52 0000007D BA0000                      mov dx, 0
+    53 00000080 B8FF7F                      mov ax, 0x7fff
+    54 00000083 B92301                      mov cx, 0x0123
+    55 00000086 F7E1                        mul cx
+    56 00000088 A31400                      mov [0x14], ax
+    57 0000008B 89161600                    mov [0x16], dx
+    58 0000008F B880FF                      mov ax, 0xff80
+    59 00000092 98                          cbw
+    60 00000093 99                          cwd
+    61 00000094 89161800                    mov [0x18], dx
+    62 00000098 93                          xchg ax, bx
+    63 00000099 A31A00                      mov [0x1a], ax
+    64 0000009C 891E1C00                    mov [0x1c], bx
+    65 000000A0 8D7712                      lea si, [bx+0x12]
+    66 000000A3 89361E00                    mov [0x1e], si
+    67                                      ; --- stack, call/ret, 186 ops
+    68 000000A7 B81111                      mov ax, 0x1111
+    69 000000AA 50                          push ax
+    70 000000AB 682222                      push word 0x2222
+    71 000000AE 6AFE                        push byte -2
+    72 000000B0 5B                          pop bx
+    73 000000B1 59                          pop cx
+    74 000000B2 5A                          pop dx
+    75 000000B3 891E2000                    mov [0x20], bx
+    76 000000B7 890E2200                    mov [0x22], cx
+    77 000000BB 89162400                    mov [0x24], dx
+    78 000000BF E83701                      call near sub1
+    79 000000C2 A32600                      mov [0x26], ax
+    80 000000C5 C8080000                    enter 8, 0
+    81 000000C9 C746FEAA55                  mov word [bp-2], 0x55aa
+    82 000000CE 8B46FE                      mov ax, [bp-2]
+    83 000000D1 C9                          leave
+    84 000000D2 A32800                      mov [0x28], ax
+    85 000000D5 B80180                      mov ax, 0x8001
+    86 000000D8 C1E003                      shl ax, 3
+    87 000000DB A32A00                      mov [0x2a], ax
+    88 000000DE B82184                      mov ax, 0x8421
+    89 000000E1 D1F8                        sar ax, 1
+    90 000000E3 A32C00                      mov [0x2c], ax
+    91 000000E6 B83412                      mov ax, 0x1234
+    92 000000E9 C1C804                      ror ax, 4
+    93 000000EC A32E00                      mov [0x2e], ax
+    94 000000EF 6BC303                      imul ax, bx, 3
+    95 000000F2 A33000                      mov [0x30], ax
+    96 000000F5 89263200                    mov [0x32], sp
+    97                                      ; --- strings and odd addresses
+    98 000000F9 FC                          cld
+    99 000000FA 8CD8                        mov ax, ds
+   100 000000FC 8EC0                        mov es, ax
+   101 000000FE BF0002                      mov di, 0x200
+   102 00000101 B90400                      mov cx, 4
+   103 00000104 B8CDAB                      mov ax, 0xabcd
+   104 00000107 F3AB                        rep stosw
+   105 00000109 BE0002                      mov si, 0x200
+   106 0000010C BF0003                      mov di, 0x300
+   107 0000010F B90400                      mov cx, 4
+   108 00000112 F3A5                        rep movsw
+   109 00000114 C606010477                  mov byte [0x401], 0x77
+   110 00000119 C606000466                  mov byte [0x400], 0x66
+   111 0000011E A10104                      mov ax, [0x401]                  ; unaligned word read
+   112 00000121 A33400                      mov [0x34], ax
+   113 00000124 C7060304EFBE                mov word [0x403], 0xbeef         ; unaligned word write
+   114 0000012A BE0002                      mov si, 0x200
+   115 0000012D AC                          lodsb
+   116 0000012E A23600                      mov [0x36], al
+   117 00000131 BF0003                      mov di, 0x300
+   118 00000134 B0CD                        mov al, 0xcd
+   119 00000136 AE                          scasb
+   120 00000137 9C                          pushf
+   121 00000138 59                          pop cx
+   122 00000139 890E3800                    mov [0x38], cx
+   123 0000013D BE0002                      mov si, 0x200
+   124 00000140 BF0003                      mov di, 0x300
+   125 00000143 A6                          cmpsb
+   126 00000144 89363A00                    mov [0x3a], si
+   127 00000148 BB0005                      mov bx, 0x500
+   128 0000014B C647035A                    mov byte [bx+3], 0x5a
+   129 0000014F B003                        mov al, 3
+   130 00000151 D7                          xlatb
+   131 00000152 A23C00                      mov [0x3c], al
+   132                                      ; --- IO (byte, word, odd port, dx)
+   133 00000155 E410                        in al, 0x10
+   134 00000157 A23E00                      mov [0x3e], al
+   135 0000015A E520                        in ax, 0x20
+   136 0000015C A34000                      mov [0x40], ax
+   137 0000015F B09A                        mov al, 0x9a
+   138 00000161 E630                        out 0x30, al
+   139 00000163 BA4000                      mov dx, 0x40
+   140 00000166 B85713                      mov ax, 0x1357
+   141 00000169 EF                          out dx, ax
+   142 0000016A BA4300                      mov dx, 0x43
+   143 0000016D EC                          in al, dx
+   144 0000016E A24200                      mov [0x42], al
+   145 00000171 BA4400                      mov dx, 0x44
+   146 00000174 ED                          in ax, dx
+   147 00000175 A34400                      mov [0x44], ax
+   148                                      ; --- loop, conditional jumps
+   149 00000178 B90500                      mov cx, 5
+   150 0000017B 31C0                        xor ax, ax
+   151 0000017D 01C8                    l1: add ax, cx
+   152 0000017F E2FC                        loop l1
+   153 00000181 A34600                      mov [0x46], ax
+   154                                      ; --- far jump / far call
+   155 00000184 EA[8901]0001                jmp 0x0100:far1
+   156                                  far1:
+   157 00000189 8CC8                        mov ax, cs
+   158 0000018B A34800                      mov [0x48], ax
+   159 0000018E 9A[FD01]0001                call 0x0100:farsub
+   160 00000193 A34A00                      mov [0x4a], ax
+   161                                      ; --- software INT / IRET
+   162 00000196 CD21                        int 0x21
+   163 00000198 A34C00                      mov [0x4c], ax
+   164                                      ; --- hardware interrupt via the PIC model (INT request is held from reset; IF=0 until here)
+   165 0000019B C7064E000000                mov word [0x4e], 0
+   166 000001A1 FB                          sti
+   167 000001A2 EBFE                    hl: jmp hl                           ; hwint discards its frame and continues at after_hw
+   168                                  after_hw:
+   169 000001A4 FA                          cli
+   170 000001A5 A14E00                      mov ax, [0x4e]
+   171 000001A8 A35000                      mov [0x50], ax
+   172                                      ; --- final register dump
+   173 000001AB A36000                      mov [0x60], ax
+   174 000001AE 891E6200                    mov [0x62], bx
+   175 000001B2 890E6400                    mov [0x64], cx
+   176 000001B6 89166600                    mov [0x66], dx
+   177 000001BA 89366800                    mov [0x68], si
+   178 000001BE 893E6A00                    mov [0x6a], di
+   179 000001C2 892E6C00                    mov [0x6c], bp
+   180 000001C6 89266E00                    mov [0x6e], sp
+   181 000001CA 8CD8                        mov ax, ds
+   182 000001CC A37000                      mov [0x70], ax
+   183 000001CF 8CC0                        mov ax, es
+   184 000001D1 A37200                      mov [0x72], ax
+   185 000001D4 8CD0                        mov ax, ss
+   186 000001D6 A37400                      mov [0x74], ax
+   187                                      ; --- S12: IO writes at many instruction distances (each must reach a `ce`-gated device exactly once)
+   188 000001D9 B91800                      mov cx, 24
+   189 000001DC BA4000                      mov dx, 0x40
+   190                                  ioloop:
+   191 000001DF 88C8                        mov al, cl
+   192 000001E1 E640                        out 0x40, al
+   193 000001E3 EE                          out dx, al
+   194 000001E4 90                          nop
+   195 000001E5 E642                        out 0x42, al
+   196 000001E7 89CB                        mov bx, cx
+   197 000001E9 E744                        out 0x44, ax
+   198 000001EB 031E0000                    add bx, [0x00]
+   199 000001EF E646                        out 0x46, al
+   200 000001F1 E2EC                        loop ioloop
+   201 000001F3 B000                        mov al, 0
+   202 000001F5 E6FE                        out 0xfe, al                     ; end marker
+   203 000001F7 EBFE                    dead: jmp dead
+   204                                  
+   205                                  sub1:
+   206 000001F9 B82143                      mov ax, 0x4321
+   207 000001FC C3                          ret
+   208                                  farsub:
+   209 000001FD B80F0F                      mov ax, 0x0f0f
+   210 00000200 CB                          retf
+   211                                  swint:
+   212 00000201 B87777                      mov ax, 0x7777
+   213 00000204 CF                          iret
+   214                                  hwint:
+   215 00000205 C7064E004242                mov word [0x4e], 0x4242
+   216 0000020B 83C406                      add sp, 6                        ; drop FLAGS, CS, IP pushed by the interrupt
+   217 0000020E EA[A401]0001                jmp 0x0100:after_hw

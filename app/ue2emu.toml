@@ -1,0 +1,13 @@
+# The Irem M72/M84 core as the core application sees it (T226 pictures; the layout of cores/neogeo/app/ue2emu.toml). Registers from cores/irem72/app/lib/irem72_regs.h (named in cores/irem72/app/gateware.toml).
+name = "irem72"
+id = "IR72"                  # irem72.cc: the gateware's ID word
+board = "multicore"          # the ICAP loader answers 0x7A: the multicore profile, "Return to host menu"
+
+[regs]
+0x0A0 = 0x01                 # IR_CTRL: b0 HOLD, the machine in reset after power-up
+
+[handover]
+core = "Irem M72/M84"        # the manifest's name
+id = "irem72"                  # core.toml id
+path = "/Usb0/cores/irem72.cor"
+video = "1080p"
