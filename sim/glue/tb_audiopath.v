@@ -36,7 +36,7 @@ module tb_audiopath;
         acc = acc + (m2 + s2) / 2.0;
         if (aud.fin) begin
             win = win + 1;
-            v = $itor(aud.sl) / 128.0;
+            v = $itor(aud.sl) / 256.0;
             e = v - prev; if (e < 0) e = -e;              // sl still holds the window before this one
             prev = acc / 667.0;
             if (win > 20 && e > emax) emax = e;

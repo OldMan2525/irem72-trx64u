@@ -1,9 +1,9 @@
 // Derived from cps1-trx64u-dev rtl/cps_audio.v, itself derived from cores/neogeo/trx/neo_audio.v of TRX64U-MultiCore v0.3.6 (Alex/Jondalar). SPDX-License-Identifier: GPL-3.0-or-later
 // S6: the M72's sound into the host's audio. m72 already mixes the YM2151 and the sample DAC (AUDIO_L / AUDIO_R, signed 16 bit), so this module only applies the master gain and brings the
 // stream to the host's 48 kHz 24 bit word:  m = sat16( aud x gain ),  gain unsigned 4.4 fixed point (register AUD_GAIN of irem_regs, reset 0x10 = 1.0), the result averaged over 667 clk32
-// (one 47.976 kHz sample, a box filter), scaled by 128 into the host's 24 bit signed word (the scale of neo_audio.v: 16 bit x 128), handed to mclk by a toggle (stable for 667 clocks, mclk
+// (one 47.976 kHz sample, a box filter), scaled by 256 into the host's 24 bit signed word (full level = the host's full range; v0.3.6 had 128, too quiet), handed to mclk by a toggle (stable for 667 clocks, mclk
 // reads it two clocks after the toggle). `mute` (held / reset) makes the next samples exactly 0.
-// The average is acc x 12577 / 65536 = acc x 0.191910 (exact 128 / 667 = 0.191904: +0.003 %).
+// The average is acc x 25153 / 65536: 256 x 65536 / 667 = 25153.5 rounded DOWN, so 667 x -32768 gives -8388526 and stays inside 24 bit (25154 would wrap). The scale comes after sat16: no added clipping.
 `timescale 1ns / 1ps
 module irem_audio (
     input  wire               clk,           // the machine clock (32 MHz)
@@ -36,8 +36,8 @@ module irem_audio (
     reg signed [25:0] acc_l = 26'sd0, acc_r = 26'sd0;
     wire signed [25:0] acc_nl = acc_l + {{10{m_l[15]}}, m_l};
     wire signed [25:0] acc_nr = acc_r + {{10{m_r[15]}}, m_r};
-    localparam signed [14:0] K = 15'sd12577;
-    reg signed [40:0] prod_l = 41'sd0, prod_r = 41'sd0;
+    localparam signed [15:0] K = 16'sd25153;
+    reg signed [41:0] prod_l = 42'sd0, prod_r = 42'sd0;
     reg               fin = 1'b0;
     reg signed [23:0] sl = 24'sd0, sr = 24'sd0;
     reg               tgl = 1'b0;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S10: the core's app (cores/irem72/app of the TRX tree): install the files of this repository, check them, link the app with the SDK, pack the .cor. Runs on the build machine;
-# this repo is cloned there as ~/irem72-plan (docs/DEVELOPMENT.md). The TRX tree is ~/TRX64U-MultiCore on branch irem72-core (S9 made it). Nothing here needs Vivado except what build_core.sh already did.
+# this repo is cloned there as ~/irem72-plan (docs/DEVELOPMENT.md). The TRX tree is ~/trx-irem72 on branch irem72-0.3.7 (S9 made it). Nothing here needs Vivado except what build_core.sh already did.
 #   bash ~/irem72-plan/scripts/s10.sh install   gen_regs.py check, then app/{desc,sdk,ue2emu,gateware}.toml -> cores/irem72/app, app/lib/* + app/irem72_regs.h -> cores/irem72/app/lib, app/tests/* -> cores/irem72/app/tests
 #   bash ~/irem72-plan/scripts/s10.sh check     scripts/s10_check.sh all against the TRX tree: desc.toml compiles, the driver table, irem72.cc / irem72load.cc compile (host g++, base headers),
 #                                             the compiled-in descriptor equals the record, the native loader bench (needs g++ and python3 only, ~20 s)
@@ -8,15 +8,15 @@
 #                                             library table, sources found in the package), no RISC-V compiler needed
 #   bash ~/irem72-plan/scripts/s10.sh link      the real link in the build image (docker 1541u-build:latest, riscv32-unknown-elf-gcc): ~/irem72-app/irem72.app (+ .map, .elf, .desc.bin)
 #   bash ~/irem72-plan/scripts/s10.sh pack      tools/pack_large_cor.sh with the flat bitstream of build_core.sh irem72 and ~/irem72-app/irem72.app -> ~/irem72-cor/irem72.cor (refuses a bitstream older than the gateware)
-#   bash ~/irem72-plan/scripts/s10.sh commit    one commit "S10: ..." of cores/irem72/app in the TRX tree (branch irem72-core)
+#   bash ~/irem72-plan/scripts/s10.sh commit    one commit "S10: ..." of cores/irem72/app in the TRX tree (branch irem72-0.3.7)
 #   bash ~/irem72-plan/scripts/s10.sh all       install check nolink (then link / pack / commit by hand, see the printed commands)
-# Environment: TRX (default ~/TRX64U-MultiCore), SDKDIR (default /srv/trx64-build/app-src/.dev-out/trxapps: where build_core.sh leaves trx64-sdk-*.tar.gz), APPOUT (default ~/irem72-app), COROUT (default ~/irem72-cor),
-# BIT (default /srv/trx64-build/cache/multicore/runs/local/large-irem72/irem72_mono.bit), BR (irem72-core).
+# Environment: TRX (default ~/trx-irem72), SDKDIR (default /srv/trx64-build/app-src/.dev-out/trxapps: where build_core.sh leaves trx64-sdk-*.tar.gz), APPOUT (default ~/irem72-app), COROUT (default ~/irem72-cor),
+# BIT (default /srv/trx64-build/cache/multicore/runs/local/large-irem72/irem72_mono.bit), BR (irem72-0.3.7).
 # Idempotent: `install` rewrites exactly the files it owns. No ROM, no .rom, no MRA data is read or written (irem72dip.h holds the <switches default> numbers only).
 set -euo pipefail
 PLAN=${PLAN:-$(cd "$(dirname "$0")/.." && pwd)}
-TRX=${TRX:-$HOME/TRX64U-MultiCore}
-BR=${BR:-irem72-core}
+TRX=${TRX:-$HOME/trx-irem72}
+BR=${BR:-irem72-0.3.7}
 SDKDIR=${SDKDIR:-/srv/trx64-build/app-src/.dev-out/trxapps}
 APPOUT=${APPOUT:-$HOME/irem72-app}
 COROUT=${COROUT:-$HOME/irem72-cor}
@@ -78,11 +78,11 @@ stage_pack() {
   [ -s "$BIT" ] || fatal "no flat bitstream $BIT: time TRX_REPO=$TRX build_core.sh irem72 first (or set BIT)"
   # a stale bitstream (packing trap, notes/large-core-60hz-menu-recipe.md): the .bit has to be newer than the last commit that changed the gateware
   local gw bt
-  gw=$(git -C "$TRX" log -1 --format=%ct -- cores/irem72/rtl cores/irem72/trx cores/irem72/mono cores/irem72/layer2_irem72.v host 2>/dev/null || echo 0)
+  gw=$(git -C "$TRX" log -1 --format=%ct -- cores/irem72/rtl cores/irem72/trx cores/irem72/mono cores/irem72/layer2_irem72.v cores/irem72/irem_timing.tcl 2>/dev/null || echo 0)
   bt=$(stat -c %Y "$BIT")
   [ "$bt" -ge "$gw" ] || fatal "$BIT (written $(date -d @"$bt" '+%F %T')) is older than the last gateware commit ($(date -d @"$gw" '+%F %T')): stale bitstream, build again"
   local desc="$D/mono/core.toml" bsha asha
-  bsha=$(git -C "$TRX" log -1 --format=%h --abbrev=8 -- cores/irem72/rtl cores/irem72/trx cores/irem72/mono cores/irem72/layer2_irem72.v)
+  bsha=$(git -C "$TRX" log -1 --format=%h --abbrev=8 -- cores/irem72/rtl cores/irem72/trx cores/irem72/mono cores/irem72/layer2_irem72.v cores/irem72/irem_timing.tcl)
   asha=$(git -C "$TRX" rev-parse --short=8 HEAD)
   mkdir -p "$COROUT"
   ( cd "$TRX" && tools/pack_large_cor.sh --id irem72 \

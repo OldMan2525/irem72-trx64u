@@ -3,7 +3,8 @@
 #   bash scripts/s4.sh bench [name ...]   compile + run the benches (default all), one PASS / FAIL line each, exit 1 on any FAIL. names: clk raster pixw audio audiopath pad regs probe
 #   bash scripts/s4.sh lint               verilator --lint-only -Wall on each glue file as its own top
 #   bash scripts/s4.sh regs-check         tools/gen_regs.py check (the table, docs/regs.md, app/ files and the constants block of irem_regs.v agree)
-#   bash scripts/s4.sh all                regs-check + lint + bench
+#   bash scripts/s4.sh avfit              sim/glue/run_avfit.sh: the A/V port's 60 Hz fit of the generated av_rgb.v (needs TRX, default ~/trx-irem72, after s9.sh install; Verilator 5, ~90 s)
+#   bash scripts/s4.sh all                regs-check + lint + bench (not avfit)
 # Needs iverilog (on the VM ~/tools/oss-cad-suite/bin/iverilog is preferred) and verilator for lint. No upstream sources are needed; no game data is read.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -74,5 +75,6 @@ case "${1:-}" in
   lint)  stage_lint;;
   regs-check) python3 "$HERE/tools/gen_regs.py" check;;
   all)   python3 "$HERE/tools/gen_regs.py" check; stage_lint; stage_bench;;
-  *) sed -n '2,8p' "$0"; exit 2;;
+  avfit) bash "$G/run_avfit.sh";;
+  *) sed -n '2,9p' "$0"; exit 2;;
 esac

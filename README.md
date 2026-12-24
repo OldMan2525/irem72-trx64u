@@ -5,7 +5,7 @@ The Irem M72 / M84 arcade board (R-Type II and relatives: NEC V30, Z80, YM2151, 
 The machine is [wickerwaka's MiSTer core](https://github.com/MiSTer-devel/Arcade-IremM72_MiSTer) with RobertPeip's VHDL V30.
 It is a large (flat) core: host and core are one bitstream. Credits: [CREDITS.md](CREDITS.md).
 
-**Status: experimental, core id `irem72`.** Tested: **R-Type II** on a C64 Ultimate with TRX64U-MultiCore host **0.3.6**
+**Status: experimental, core id `irem72`.** Tested: **R-Type II** on a C64 Ultimate with TRX64U-MultiCore host **0.3.7**
 (picture, sound and play; NTSC, including the A/V port on a Commodore 1702). Everything else is untested.
 Please report bugs in [Issues](../../issues).
 
@@ -21,8 +21,10 @@ Every other M72 game (and the M72 version of Daiku no Gensan) needs the board's 
 the app refuses such a `.rom` with a message.
 
 ## Known issues in this release
-- **A/V port:** on an NTSC Commodore 1702 the top and bottom of the picture are cropped, so the BEAM gauge at the bottom of
-  R-Type II is cut off. To be fixed in the next release (some may prefer this look: v0.3.6 keeps it).
+- **A/V port at 60 Hz:** the board's 256 lines are fitted into the 224 rows a TV shows, so the whole picture is visible (BEAM
+  gauge included) but slightly softer than in v0.3.6. For the sharper look, with the top and bottom cropped, either stay on v0.3.6
+  (it needs host 0.3.6), or set *Video system* to PAL and force NTSC colours (F5, settings 1 and 2): that is a 50 Hz picture, so it
+  flickers more. HDMI is not affected.
 - MCU games are not supported.
 - Game timing is the board's own 55 Hz, or 50 Hz. There is no 57 / 60 Hz game timing; at 55 Hz on a 60 Hz output,
   scrolling is not perfectly even.
@@ -79,6 +81,7 @@ A release `vX.Y.Z` is built and tested against TRX64U-MultiCore host `X.Y.Z` and
 
 | Release | Host |
 |---|---|
+| v0.3.7 | 0.3.7 (whole picture on the A/V port at 60 Hz, twice the volume, new app base) |
 | v0.3.6 | 0.3.6 (first release: R-Type II) |
 
 ## Licence

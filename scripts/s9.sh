@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# S9: install the Irem M72/M84 core into the TRX tree (MultiCore v0.3.6): branch, vendored machine, our glue, layer 2, the flat host copy, descriptor, timing; checks; commit.
+# S9: install the Irem M72/M84 core into the TRX tree (MultiCore v0.3.7): branch, vendored machine, our glue, layer 2, the flat host copy, descriptor, timing; checks; commit.
 # Clone this repository as ~/irem72-plan (docs/DEVELOPMENT.md). Modelled on cps1-trx64u-dev scripts/s9.sh. Nothing here needs Vivado.
-#   bash ~/irem72-plan/scripts/s9.sh branch    in $TRX: branch irem72-core from the tag v0.3.6 (fetched when missing); refuses a dirty tree
+#   bash ~/irem72-plan/scripts/s9.sh branch    in $TRX: branch irem72-0.3.7 from the tag v0.3.7 (fetched when missing); refuses a dirty tree
 #   bash ~/irem72-plan/scripts/s9.sh vendor    tools/vendor.py: the prepared M72 sources (prep_src.py --ddr) + former VHDL V30 + NOTICE + SHA256SUMS + patch + files.tcl into cores/irem72/rtl
 #   bash ~/irem72-plan/scripts/s9.sh install   rtl/irem_* -> cores/irem72/trx, irem_timing.tcl -> cores/irem72, tools/gen_layer2.py -> layer2_irem72.v, tools/gen_mono.py -> cores/irem72/mono
 #   bash ~/irem72-plan/scripts/s9.sh check     ports of layer2_irem72 (identical to layer2_neogeo, every output driven once, host top.v connects all), check_layer2_pins.py, core_toml.py --check,
 #                                              files.tcl paths, checksums, boot ROM blob, pins, no ROM / build files, Verilator lint of layer2_irem72 with the whole machine
-#   bash ~/irem72-plan/scripts/s9.sh commit    git add cores/irem72 (not app/) + one commit on irem72-core (build_core.sh builds only committed state)
+#   bash ~/irem72-plan/scripts/s9.sh commit    git add cores/irem72 (not app/) + one commit on irem72-0.3.7 (build_core.sh builds only committed state)
 #   bash ~/irem72-plan/scripts/s9.sh all       branch vendor install check commit, then prints the build commands
-# Environment: TRX (default ~/TRX64U-MultiCore), UP (default ~/Arcade-IremM72_MiSTer, at e54dee5), TAG (v0.3.6), BR (irem72-core), ORDER (core order, default 93), TRXUP (where the tag is fetched from
+# Environment: TRX (default ~/trx-irem72, made by the branch stage as a clone of ~/TRX64U-MultiCore), UP (default ~/Arcade-IremM72_MiSTer, at e54dee5), TAG (v0.3.7), BR (irem72-0.3.7), ORDER (core order, default 93), TRXUP (where the tag is fetched from
 # if missing), KEEP=1 (check: keep the lint directory), NOGHDL=1 (check: lint with the VHDL CPU as a black box). Idempotent: every stage can be run again.
 set -euo pipefail
 PLAN=${PLAN:-$(cd "$(dirname "$0")/.." && pwd)}
-TRX=${TRX:-$HOME/TRX64U-MultiCore}
+TRX=${TRX:-$HOME/trx-irem72}
 UP=${UP:-$HOME/Arcade-IremM72_MiSTer}
-TAG=${TAG:-v0.3.6}
-BR=${BR:-irem72-core}
+TAG=${TAG:-v0.3.7}
+BR=${BR:-irem72-0.3.7}
 ORDER=${ORDER:-93}
 TRXUP=${TRXUP:-git@github.com:Jondalar/TRX64U-MultiCore.git}
 D=$TRX/cores/irem72
@@ -29,6 +29,10 @@ need_branch() { need_tree; [ "$(git -C "$TRX" branch --show-current)" = "$BR" ] 
 need_py() { command -v python3 >/dev/null || fatal "no python3"; }
 
 stage_branch() {
+  if [ ! -e "$TRX/.git" ] && [ -d "$HOME/TRX64U-MultiCore/.git" ]; then      # every core has its own checkout: several sessions switch the shared tree's branch
+    say "branch: cloning ~/TRX64U-MultiCore into $TRX"
+    git clone -q "$HOME/TRX64U-MultiCore" "$TRX" || fatal "clone into $TRX"
+  fi
   need_tree; need_py
   cd "$TRX"
   local cur dirty; cur=$(git branch --show-current)
@@ -135,6 +139,10 @@ stage_check() {
   grep -q -E '\btrng\b' "$D/mono/host/top.v" && fatal "host/top.v has trng"
   grep -q '\.av_v60(av_v60)' "$D/mono/host/top.v" || fatal "host/top.v does not connect av_v60"
   say "check: pins.xdc SPIx1 + CONFIGRATE 16, no trng, av_v60 connected"
+  local hdiff; hdiff=$({ LC_ALL=C diff -rq "$TRX/cores/snes/mono/host" "$D/mono/host" || true; } | sed -E 's/.*irem72\/mono\/host\/?([^ ]*) .*/\1/' | LC_ALL=C sort | tr '\n' ' ')
+  [ "$hdiff" = "FROM av_rgb.v bootrom_pkg.vhd overlay.v " ] || fatal "host copy: files that differ from cores/snes/mono/host: $hdiff(expected FROM av_rgb.v bootrom_pkg.vhd overlay.v)"
+  grep -q "f87_n = s60 && c_h == 11'd256" "$D/mono/host/av_rgb.v" || fatal "av_rgb.v: the 256 line fit is missing"
+  say "check: host copy = cores/snes/mono/host except FROM, av_rgb.v (256 lines into 224 rows at 60 Hz), bootrom_pkg.vhd, overlay.v"
   grep -q 'irem_raster raster' "$D/trx/irem_core.v" && grep -q '\.av_v60(av_v60)' "$D/trx/irem_core.v" && grep -q 'vmode60' "$D/trx/irem_core.v" || fatal "irem_core.v: raster / av_v60 / vmode60 wiring missing"
   for f in 'source $irem/rtl/files.tcl' 'irem_read' 'source $irem/irem_timing.tcl' 'irem72_mono.bit' 'read_xdc ../cores/irem72/mono/avid_pins.xdc'; do
     grep -qF -- "$f" "$D/mono/build_mono.tcl" || fatal "build_mono.tcl: missing: $f"
@@ -157,7 +165,7 @@ stage_commit() {
   git add cores/irem72 ':!cores/irem72/app'          # the app is S10's own commit (scripts/s10.sh commit)
   if git diff --cached --quiet; then say "commit: nothing to commit"; else
     git commit -q -F - <<'MSG'
-S9: Irem M72/M84 core on MultiCore v0.3.6: layer 2, glue, flat host copy, descriptor
+S9: Irem M72/M84 core on MultiCore v0.3.7: layer 2, glue, flat host copy, descriptor
 
 cores/irem72: rtl/ (Arcade-IremM72_MiSTer e54dee5 prepared copies + former VHDL V30 of 06fcfaf, NOTICE, SHA256SUMS, patch, files.tcl), trx/ (irem_core, irem_machine, DDR2 bridge,
 frame writer, audio, pads, registers, BRAM loader, clocks), layer2_irem72.v (generated from layer2_neogeo.v), irem_timing.tcl, mono/ (host copy of the SNES's with the core boot ROM,
@@ -174,7 +182,6 @@ stage_help() {
 s9: the build (ONE Vivado at a time; build_core.sh builds only the committed state of $TRX):
   docker ps --format '{{.Image}} {{.Status}}' | grep vivado || echo 'no Vivado running'
   cd $TRX && [ "\$(git branch --show-current)" = $BR ] && [ -d cores/irem72 ] && [ -z "\$(git status --short)" ] && echo GUARD OK || { echo GUARD FAILED; false; }
-  tmux new -s build
   time TRX_REPO=$TRX build_core.sh irem72     # flat build ~30-60 min; bitstream: /srv/trx64-build/cache/multicore/runs/local/large-irem72/irem72_mono.bit
   (the core's own app is S10: bash $PLAN/scripts/s10.sh all)
 EOM

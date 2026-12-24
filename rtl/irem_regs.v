@@ -129,12 +129,13 @@ module irem_regs (
     wire [11:0] off = addr[11:0];
     wire       pg0  = !win && page == 4'h0;
     wire [7:0] ev = {ev_flip, ev_vsync, ev_frame, 5'b00000};
-    wire in_rg = (off >= R_IREM_MEM_CPU_BASE) && (off < R_IREM_MEM_SMP_BASE + 12'd4) && (R_IREM_MEM_SPR_BASE == R_IREM_MEM_CPU_BASE + 12'd4) && (R_IREM_MEM_BGA_BASE == R_IREM_MEM_CPU_BASE + 12'd8) && (R_IREM_MEM_BGB_BASE == R_IREM_MEM_CPU_BASE + 12'd12);
+    // the ranges without parentheses: tools/toml_a_list.py of MultiCore v0.3.7 reads `off >= A && off < B` only
+    wire in_rg = off >= R_IREM_MEM_CPU_BASE && off < R_IREM_MEM_SMP_BASE + 12'd4 && (R_IREM_MEM_SPR_BASE == R_IREM_MEM_CPU_BASE + 12'd4) && (R_IREM_MEM_BGA_BASE == R_IREM_MEM_CPU_BASE + 12'd8) && (R_IREM_MEM_BGB_BASE == R_IREM_MEM_CPU_BASE + 12'd12);
     wire [11:0] rgo = off - R_IREM_MEM_CPU_BASE;          // 0..19: register rgo[4:2], byte rgo[1:0]
-    wire in_fb = (off >= R_IREM_VIDEO_FB_BASE) && (off < R_IREM_VIDEO_FB_STRIDE + 12'd4) && (R_IREM_VIDEO_FB_STRIDE == R_IREM_VIDEO_FB_BASE + 12'd4);
+    wire in_fb = off >= R_IREM_VIDEO_FB_BASE && off < R_IREM_VIDEO_FB_STRIDE + 12'd4 && (R_IREM_VIDEO_FB_STRIDE == R_IREM_VIDEO_FB_BASE + 12'd4);
 
     wire [11:0] pro = off - R_IREM_PROBE_PROBE;
-    wire in_pr = (off >= R_IREM_PROBE_PROBE) && (off < R_IREM_PROBE_PROBE + 12'd144);
+    wire in_pr = off >= R_IREM_PROBE_PROBE && off < R_IREM_PROBE_PROBE + 12'd144;
     assign probe_ra = pro[7:0];
     assign probe_snap = we & pg0 & (off == R_IREM_PROBE_PROBE_CTL);
 

@@ -14,4 +14,4 @@
 
 ## This repository
 - Glue (DDR2 bridge and caches, frame writer, video raster, audio, controls, registers, loader), the core app, build scripts
-  and benches: **OldMan2525**, with Claude (Anthropic) as coding assistant. Parts continue the same author's CPS-1 port.
+  and benches: **OldMan2525**. Parts continue the same author's CPS-1 port.

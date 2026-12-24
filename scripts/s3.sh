@@ -10,10 +10,10 @@
 #   bash scripts/s3.sh la        prep --ddr tree ($HOME/irem72-work/src-ddr), lint it (verilator + slang when present), RTL bench of the layer look-ahead hint (NL 0/1 x M84 0/1) + negative control
 #   bash scripts/s3.sh cdc       S14: sim/mem/tb_irem_cpu.v: CPU ROM words checked (reset vector, far jump), all channels busy, stored data late at the other clock; old crossing must fail, new must pass
 #   bash scripts/s3.sh all       prep, lint, bench, res, la, cdc
-# Needs verilator >= 5.0, yosys for `res`, the TRX tree for the DDR2 model (TRX=~/TRX64U-MultiCore) and the upstream checkout (UP=~/Arcade-IremM72_MiSTer).
+# Needs verilator >= 5.0, yosys for `res`, the TRX tree for the DDR2 model (TRX=~/trx-irem72) and the upstream checkout (UP=~/Arcade-IremM72_MiSTer).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-TRX=${TRX:-$HOME/TRX64U-MultiCore}
+TRX=${TRX:-$HOME/trx-irem72}
 UP=${UP:-$HOME/Arcade-IremM72_MiSTer}
 DDRSRC=${DDRSRC:-$HOME/irem72-work/src-ddr}
 OUT=$HERE/s3_out
