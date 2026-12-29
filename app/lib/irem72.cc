@@ -306,8 +306,7 @@ static const MountSlots mount_slots = { 1, slot_names, slot_spec, slot_mount, sl
 // ---- menu --------------------------------------------------------------------------------------------------------------------
 static const OpBind run_bind[] = { B_FILE("path") };
 
-static const Task tasks[] = {
-    { "Reset",             "machine.cold_reset", 0, 0, true },
+static const Task tasks[] = {      // Reset and Restart Core are the base's (SDK 0.9.0, T366); their number stands in irem72_desc below
     { "Reload the game",   "irem.reload",        0, 0, true },
     { "Save debug dump",   "irem.debug_dump",    0, 0, false },
     { "Map buttons, pad 1", "menu.pad_map_1",    0, 0, false, 0, 0, false, 0, "input" },
@@ -348,7 +347,7 @@ const CoreDesc irem72_desc = {
     1,
     0, 0,
     settings, 14,
-    tasks, 5,
+    tasks, 4,
     filetypes, 1,
     media, 1,
     // 384 x 256 at scale 3 is 1152 x 768, centred on 1920 x 1080; four frame buffers 1 MB apart at the DDR2 window's 13 MB

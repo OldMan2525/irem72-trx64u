@@ -17,3 +17,5 @@ obj_dir/
 build_*/
 *.dcp
 s15_out/
+v0310_out/
+s0310_out/

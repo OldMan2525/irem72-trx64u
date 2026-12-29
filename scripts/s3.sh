@@ -9,7 +9,8 @@
 #   bash scripts/s3.sh ooc       (VM) Vivado OOC of irem_mem and the glue modules (synth/ooc_mem.tcl, docker)
 #   bash scripts/s3.sh la        prep --ddr tree ($HOME/irem72-work/src-ddr), lint it (verilator + slang when present), RTL bench of the layer look-ahead hint (NL 0/1 x M84 0/1) + negative control
 #   bash scripts/s3.sh cdc       S14: sim/mem/tb_irem_cpu.v: CPU ROM words checked (reset vector, far jump), all channels busy, stored data late at the other clock; old crossing must fail, new must pass
-#   bash scripts/s3.sh all       prep, lint, bench, res, la, cdc
+#   bash scripts/s3.sh first     S15b: sim/mem/tb_irem_first.v: the board's four reads with the board's ROM bytes; also with a broken data RAM (set bits ignored)
+#   bash scripts/s3.sh all       prep, lint, bench, res, la, cdc, first
 # Needs verilator >= 5.0, yosys for `res`, the TRX tree for the DDR2 model (TRX=~/trx-irem72) and the upstream checkout (UP=~/Arcade-IremM72_MiSTer).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -201,8 +202,27 @@ ooc() {
   grep -E "^S3" "$OUT/ooc/synth.log"
 }
 
+first() {
+  [ -f "$DDR" ] || { echo "FATAL: $DDR missing (set TRX=<MultiCore tree>)"; exit 1; }
+  # fault injection (a copy): the data RAM ignores the set bits, every set in one place
+  sed 's/\(dm[01]\)\[o_set\]/\1[0]/g; s/\(dm[01]\)\[rd_set\]/\1[0]/g' "$HERE/rtl/irem_cache.v" > "$OUT/irem_cache_alias.v"
+  local n c out bad=0 args
+  for n in good alias; do
+    c=$HERE/rtl/irem_cache.v; [ $n = alias ] && c=$OUT/irem_cache_alias.v
+    rm -rf "$OUT/v_first_$n"
+    verilator --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-lint -Wno-style -Wno-WIDTH -Wno-TIMESCALEMOD -Wno-BLKANDNBLK --top-module tb_irem_first -Mdir "$OUT/v_first_$n" -o simv \
+      --x-assign fast --x-initial 0 "$HERE/sim/mem/tb_irem_first.v" "$HERE/rtl/irem_mem.v" "$c" "$HERE/rtl/irem_touch.v" "$HERE/rtl/irem_rows.v" "$DDR" >"$OUT/build_first_$n.log" 2>&1 || { tail -20 "$OUT/build_first_$n.log"; echo "FATAL: build first $n"; exit 1; }
+    for args in "" "+FAST" "+LATMIN=60 +LATRND=40"; do
+      out=$("$OUT/v_first_$n/simv" $args | grep -E '^RESULT|board pattern') || true
+      echo "$out" | sed "s/^ *\(RESULT \)\?/S3 first $n ${args:-default}: /"
+      if [ $n = good ]; then case "$out" in *" CLEAN:"*) ;; *) bad=1;; esac; fi
+    done
+  done
+  [ "$bad" = 0 ] && echo "S3 first verdict: the RTL reads right" || { echo "S3 first verdict: FAIL"; exit 1; }
+}
+
 case "${1:-all}" in
-  prep) prep;; verdict) verdict;; la) la;; cdc) cdc;; lint) lint;; quick) quick;; bench) bench;; res) res;; ooc) ooc;;
-  all) prep; lint; bench; res; la; cdc;;
-  *) echo "usage: $0 prep|lint|quick|bench|res|la|cdc|ooc|all"; exit 1;;
+  prep) prep;; verdict) verdict;; la) la;; cdc) cdc;; first) first;; lint) lint;; quick) quick;; bench) bench;; res) res;; ooc) ooc;;
+  all) prep; lint; bench; res; la; cdc; first;;
+  *) echo "usage: $0 prep|lint|quick|bench|res|la|cdc|first|ooc|all"; exit 1;;
 esac

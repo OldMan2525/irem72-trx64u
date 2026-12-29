@@ -7,6 +7,7 @@ It is a large (flat) core: host and core are one bitstream. Credits: [CREDITS.md
 
 **Status: experimental, core id `irem72`.** Tested: **R-Type II** on a C64 Ultimate with TRX64U-MultiCore host **0.3.7**
 (picture, sound and play; NTSC, including the A/V port on a Commodore 1702). Everything else is untested.
+v0.3.10 is the same machine built for host **0.3.10**, with a new menu app; it is not tested on hardware yet.
 Please report bugs in [Issues](../../issues).
 
 ## Games
@@ -77,10 +78,11 @@ board) or 50 Hz; DIP switches (game defaults or manual); game volume; audio filt
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). The registers are in [docs/regs.md](docs/regs.md).
 
 ## Versioning
-A release `vX.Y.Z` is built and tested against TRX64U-MultiCore host `X.Y.Z` and runs only on that host.
+A release `vX.Y.Z` is built against TRX64U-MultiCore host `X.Y.Z` and runs only on that host.
 
 | Release | Host |
 |---|---|
+| v0.3.10 | 0.3.10 (app on SDK 0.9.0, `Reset` and `Restart Core` in F1; the machine is unchanged) |
 | v0.3.7 | 0.3.7 (whole picture on the A/V port at 60 Hz, twice the volume, new app base) |
 | v0.3.6 | 0.3.6 (first release: R-Type II) |
 

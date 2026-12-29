@@ -12,15 +12,13 @@
 # Output (never committed): ~/irem72-work/out-<variant>/{util.rpt,util_hier.rpt,ram.rpt,timing_synth.rpt,m72_ooc.dcp,synth.log}
 set -euo pipefail
 
-PLAN=~/irem72-plan
-UP=~/Arcade-IremM72_MiSTer
-WORK=~/irem72-work
+PLAN=${PLAN:-$HOME/irem72-plan}      # synth needs it there (the container sees ~ as /h)
+UP=${UP:-$HOME/Arcade-IremM72_MiSTer}
+WORK=${WORK:-$HOME/irem72-work}
 UP_URL=${UP_URL:-git@github.com:MiSTer-devel/Arcade-IremM72_MiSTer.git}
 UP_SHA=e54dee5
-UP_SHA_FULL=e54dee5387f41d05ef1ed77040105b9c31d54af0
+UP_SHA_FULL=e54dee5387f41d05ef1ed77040105b9c31d54af0      # a fetch by commit needs the whole hash
 IMG=vivado-env:2024.1
-
-mkdir -p "$WORK"
 
 stage_fetch() {
   if [ -d "$UP/.git" ]; then
@@ -42,6 +40,7 @@ stage_fetch() {
 }
 
 stage_prep() {
+  mkdir -p "$WORK"
   [ -d "$UP/rtl" ] || { echo "FATAL: no upstream checkout, run fetch"; exit 1; }
   local v
   for v in ${VARIANT:-base trim}; do
@@ -88,6 +87,12 @@ case "${1:-}" in
   fetch) stage_fetch ;;
   prep)  stage_prep ;;
   synth) stage_prep; stage_synth ;;   # always re-prep: a stale src copy gave the old 8-2577 errors (2026-12-21)
+  deep)  docker run --init --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v ~:/h -w /h "$IMG" vivado -mode batch -nojournal -nolog -source /h/irem72-plan/synth/deep.tcl 2>&1 | grep '^S0d' | sed 's/^S0d //' | head -70; true ;;
+  oldcpu) up=~/Arcade-IremM72_MiSTer; od=~/irem72-work/oldcpu; mkdir -p "$od"
+          git -C "$up" cat-file -e 06fcfaf1d0358cb380d492e6610ee65320263e8d 2>/dev/null || git -C "$up" fetch -q --depth 1 origin 06fcfaf1d0358cb380d492e6610ee65320263e8d || { echo "FATAL: fetch of 06fcfaf failed"; exit 1; }
+          for f in registerpackage export bus_savestates reg_savestates divider cpu; do git -C "$up" show 06fcfaf1d0358cb380d492e6610ee65320263e8d:rtl/v30/$f.vhd > "$od/$f.vhd" || { echo "FATAL: $f.vhd"; exit 1; }; done
+          docker run --init --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v ~:/h -w /h "$IMG" vivado -mode batch -nojournal -nolog -source /h/irem72-plan/synth/oldcpu.tcl > "$od/synth.log" 2>&1 || { grep -E "^ERROR" "$od/synth.log" | head -10; echo "FATAL: oldcpu synth failed"; exit 1; }
+          grep '^S0c' "$od/synth.log" ;;
   fit)   VARIANT=fit; stage_prep; stage_synth ;;
   all)   stage_fetch; stage_prep; stage_synth ;;
   *) echo "usage: s0.sh fetch|prep|synth|fit|all"; exit 2 ;;

@@ -4,10 +4,10 @@
 # Two runs: the generated file must PASS, the unchanged file in its place must FAIL (negative control).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-TRX=${TRX:-$HOME/trx-irem72}
+TRX=${TRX:-$HOME/trx-irem72-0310}
 CAD=$HOME/tools/oss-cad-suite
 [ -d "$CAD/bin" ] && export PATH="$CAD/bin:$PATH"
-NEW=$TRX/cores/irem72/mono/host/av_rgb.v; OLD=$TRX/cores/snes/mono/host/av_rgb.v
+NEW=$TRX/cores/irem72/mono/host/av_rgb.v; OLD=${TPL:-$(cd "$(dirname "$0")/../.." && pwd)/s0310_out/tpl}/cores/snes/mono/host/av_rgb.v      # the template s9.sh took out of the tag v0.3.7
 for f in "$NEW" "$OLD"; do [ -f "$f" ] || { echo "FATAL: $f missing (TRX=$TRX; s9.sh install first)"; exit 1; }; done
 out=${OUT:-$(mktemp -d)}; mkdir -p "$out"
 sed 's/^module av_rgb /module av_rgb_ref /' "$OLD" > "$out/av_rgb_ref.v"
