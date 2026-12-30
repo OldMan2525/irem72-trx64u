@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """S9 / S14: makes cores/irem72/mono (the flat host copy + the build recipe + core.toml of the Irem M72/M84 large core) out of cores/snes/mono of MultiCore v0.3.7 (the last
-tag that has the SNES and the Neo Geo; the tree the core is installed in is v0.3.10):
+tag that has the SNES and the Neo Geo; the tree the core is installed in is v0.4.0):
 the host copy with the hdmi_out frame-buffer scan-out and `av_v60` (the large-core video path of notes/large-core-60hz-menu-recipe.md), renamed, with the recipe's fixes.
 The Neo Geo's copy (the base up to S13) does not work on the A/V (analogue) port (user, 2026-12-22). Derived from tools/gen_mono.py of cps1-trx64u-dev (same template, same recipe edits).
     python3 -I tools/gen_mono.py <TRX tree root> --tpl <folder with cores/snes/mono and cores/neogeo/mono/stubs of v0.3.7> [--order N]      (scripts/s9.sh makes the folder with git archive)
@@ -30,7 +30,7 @@ root = os.path.abspath(args[0])
 src = os.path.join(tpl, "cores/snes/mono")
 stub = os.path.join(tpl, "cores/neogeo/mono/stubs/overlay_stub.v")   # the SNES has no stubs; same overlay ports
 dst = os.path.join(root, "cores/irem72/mono")
-BOOT_BLOB = "886c4cff075681ba3df1a55db1cf78de51772815"     # host/bootrom_core_pkg.vhd of v0.3.6 to v0.3.10 (= v0.3.0's host ROM, the VC-20's): the core boot ROM
+BOOT_BLOB = "886c4cff075681ba3df1a55db1cf78de51772815"     # host/bootrom_core_pkg.vhd of v0.3.6 to v0.4.0 (= v0.3.0's host ROM, the VC-20's): the core boot ROM
 FTST_BLOB = "fbd3547c7e8f76670fa5f4fcff2971b01692b5d9"      # the fast-start ROM the neogeo / snes / pet copies carry
 
 def die(m):
@@ -249,10 +249,11 @@ open(os.path.join(dst, "core.toml"), "w").write(
 id           = "irem72"
 name         = "Irem M72/M84"
 short        = "M72"
-version      = "0.3.10"
+version      = "0.4.0"
 app          = "blueprint"     # the generic core application, as the Neo Geo's; the M72's record is irem72_desc, its own app cores/irem72/app (S10)
 delivery     = "cfw"
 order        = %d              # free: the cores of v0.3.7 used 2..20, OldMan2525's cores coleco 22, defender 24, cpm 25, x16 26, atarist 90, macse 91, cps1 92
+parts        = ["t50", "t100"]                    # the XC7A50T (C64 Ultimate) and the XC7A100T: one descriptor, a bitstream each
 experimental = true            # first release: R-Type II tested on a C64U, other games not
 sources      = ["cores/irem72", ":(exclude)cores/irem72/sim", "cores/common"]
 # The host's menu overlay (3.5 block RAM tiles) is stubbed out, as the Neo Geo's: the generic core application draws on the pixel layer.

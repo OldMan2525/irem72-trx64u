@@ -1,13 +1,13 @@
 # Provenance
 
-Where every third-party or derived part comes from and what was changed. State: 2026-12-29 (v0.3.10; the sources of the machine are those of v0.3.7).
+Where every third-party or derived part comes from and what was changed. State: 2026-12-30 (v0.4.0; the sources of the machine are those of v0.3.7).
 
 ## Upstream (fetched at build time, not stored here)
 | Upstream | Commit |
 |---|---|
 | https://github.com/MiSTer-devel/Arcade-IremM72_MiSTer | `e54dee5387f41d05ef1ed77040105b9c31d54af0` |
 | the same repository, only `rtl/v30/{registerpackage,export,bus_savestates,reg_savestates,divider,cpu}.vhd` | `06fcfaf1d0358cb380d492e6610ee65320263e8d` |
-| https://github.com/Jondalar/TRX64U-MultiCore (build environment) | tag `v0.3.10` (`2395b4d8`); host copy and layer 2 template from tag `v0.3.7` (`d33b827`) |
+| https://github.com/Jondalar/TRX64U-MultiCore (build environment) | tag `v0.4.0` (`bc311c3b`); host copy and layer 2 template from tag `v0.3.7` (`d33b827`) |
 
 ## Changes to upstream
 There is no patch file in this repository: `synth/prep_src.py` makes the edits on a copy, each one required to match exactly once.

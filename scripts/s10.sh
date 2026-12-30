@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # S10: the core's app (cores/irem72/app of the TRX tree): install the files of this repository, check them, commit them. Runs on the VM (host `multicore`, user `rix`);
-# this repo is cloned there as ~/irem72-plan. The TRX tree is ~/trx-irem72-0310 on branch irem72-0.3.10 (S9 made it). Nothing here needs Vivado except what build_core.sh already did.
+# this repo is cloned there as ~/irem72-plan. The TRX tree is ~/trx-irem72-040 on branch irem72-0.4.0 (S9 made it). Nothing here needs Vivado except what build_core.sh already did.
 #   bash ~/irem72-plan/scripts/s10.sh install   gen_regs.py check, then app/{desc,sdk,ue2emu,gateware}.toml -> cores/irem72/app, app/lib/* + app/irem72_regs.h -> cores/irem72/app/lib, app/tests/* -> cores/irem72/app/tests
 #   bash ~/irem72-plan/scripts/s10.sh check     scripts/s10_check.sh all against the TRX tree: desc.toml compiles, the driver table, irem72.cc / irem72load.cc compile (host g++, base headers),
 #                                             the compiled-in descriptor equals the record, the native loader bench (needs g++ and python3 only, ~20 s)
-#   bash ~/irem72-plan/scripts/s10.sh commit    one commit "S10: ..." of cores/irem72/app in the TRX tree (branch irem72-0.3.10)
-# The link against the SDK package and the packing of the .cor are scripts/v0310.sh pack.
-# Environment: TRX (default ~/trx-irem72-0310), BR (irem72-0.3.10).
+#   bash ~/irem72-plan/scripts/s10.sh commit    one commit "S10: ..." of cores/irem72/app in the TRX tree (branch irem72-0.4.0)
+# The link against the SDK package and the packing of the .cor are scripts/v0400.sh pack.
+# Environment: TRX (default ~/trx-irem72-040), BR (irem72-0.4.0).
 # Idempotent: `install` rewrites exactly the files it owns. No ROM, no .rom, no MRA data is read or written (irem72dip.h holds the <switches default> numbers only).
 set -euo pipefail
 PLAN=${PLAN:-$(cd "$(dirname "$0")/.." && pwd)}
-TRX=${TRX:-$HOME/trx-irem72-0310}
-BR=${BR:-irem72-0.3.10}
+TRX=${TRX:-$HOME/trx-irem72-040}
+BR=${BR:-irem72-0.4.0}
 D=$TRX/cores/irem72
 A=$D/app
 fatal() { echo "FATAL: $*"; exit 1; }

@@ -5,9 +5,9 @@ The Irem M72 / M84 arcade board (R-Type II and relatives: NEC V30, Z80, YM2151, 
 The machine is [wickerwaka's MiSTer core](https://github.com/MiSTer-devel/Arcade-IremM72_MiSTer) with RobertPeip's VHDL V30.
 It is a large (flat) core: host and core are one bitstream. Credits: [CREDITS.md](CREDITS.md).
 
-**Status: experimental, core id `irem72`.** Tested: **R-Type II** on a C64 Ultimate with TRX64U-MultiCore host **0.3.7**
+**Status: experimental, core id `irem72`.** Tested: **R-Type II** on a C64 Ultimate (XC7A50T) with TRX64U-MultiCore
 (picture, sound and play; NTSC, including the A/V port on a Commodore 1702). Everything else is untested.
-v0.3.10 is the same machine built for host **0.3.10**, with a new menu app; it is not tested on hardware yet.
+v0.4.0 is the same machine built for host **0.4.0**, with a new menu app; R-Type II runs on it (2026-12-30). The XC7A100T file has not been tested on hardware yet.
 Please report bugs in [Issues](../../issues).
 
 ## Games
@@ -33,7 +33,7 @@ the app refuses such a `.rom` with a message.
 - The CPU is the older V30 implementation, which is not cycle exact.
 
 ## Install
-Download `irem72.cor` from the [latest release](../../releases/latest/download/irem72.cor) and put it in the cores folder
+Download the file for your FPGA from the [latest release](../../releases/latest): `irem72.cor` for the XC7A50T (C64 Ultimate) or `irem72_100T.cor` for the XC7A100T (the host refuses the other one), and put it as `irem72.cor` in the cores folder
 of the host (`/Usb0/cores/`).
 
 ## Make a .rom (you supply the game)
@@ -82,6 +82,7 @@ A release `vX.Y.Z` is built against TRX64U-MultiCore host `X.Y.Z` and runs only 
 
 | Release | Host |
 |---|---|
+| v0.4.0 | 0.4.0 (app on SDK 0.10.0, first file for the XC7A100T; the machine is unchanged) |
 | v0.3.10 | 0.3.10 (app on SDK 0.9.0, `Reset` and `Restart Core` in F1; the machine is unchanged) |
 | v0.3.7 | 0.3.7 (whole picture on the A/V port at 60 Hz, twice the volume, new app base) |
 | v0.3.6 | 0.3.6 (first release: R-Type II) |

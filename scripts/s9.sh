@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
-# S9: install the Irem M72/M84 core into the TRX tree (MultiCore v0.3.10): branch, vendored machine, our glue, layer 2, the flat host copy, descriptor, timing; checks; commit.
+# S9: install the Irem M72/M84 core into the TRX tree (MultiCore v0.4.0): branch, vendored machine, our glue, layer 2, the flat host copy, descriptor, timing; checks; commit.
 # Runs on the VM (host `multicore`, user `rix`); this repo is cloned there as ~/irem72-plan. Modelled on cps1-trx64u-dev scripts/s9.sh. Nothing here needs Vivado.
-#   bash ~/irem72-plan/scripts/s9.sh branch    in $TRX: branch irem72-0.3.10 from the tag v0.3.10 (fetched when missing); refuses a dirty tree
+#   bash ~/irem72-plan/scripts/s9.sh branch    in $TRX: branch irem72-0.4.0 from the tag v0.4.0 (fetched when missing); refuses a dirty tree
 #   bash ~/irem72-plan/scripts/s9.sh vendor    tools/vendor.py: the prepared M72 sources (prep_src.py --ddr) + former VHDL V30 + NOTICE + SHA256SUMS + patch + files.tcl into cores/irem72/rtl
 #   bash ~/irem72-plan/scripts/s9.sh install   rtl/irem_* -> cores/irem72/trx, irem_timing.tcl -> cores/irem72, tools/gen_layer2.py -> layer2_irem72.v, tools/gen_mono.py -> cores/irem72/mono
 #   bash ~/irem72-plan/scripts/s9.sh check     ports of layer2_irem72 (identical to layer2_neogeo, every output driven once, host top.v connects all), check_layer2_pins.py, core_toml.py --check,
 #                                              files.tcl paths, checksums, boot ROM blob, pins, no ROM / build files, Verilator lint of layer2_irem72 with the whole machine
-#   bash ~/irem72-plan/scripts/s9.sh commit    git add cores/irem72 (not app/) + one commit on irem72-0.3.10 (build_core.sh builds only committed state)
+#   bash ~/irem72-plan/scripts/s9.sh commit    git add cores/irem72 (not app/) + one commit on irem72-0.4.0 (build_core.sh builds only committed state)
 #   bash ~/irem72-plan/scripts/s9.sh all       branch vendor install check commit, then names the next step
-# Environment: TRX (default ~/trx-irem72-0310, made by the branch stage as a clone of MultiCore), UP (default ~/Arcade-IremM72_MiSTer, at e54dee5), TAG (v0.3.10), BR (irem72-0.3.10), ORDER (core order, default 93), TRXUP (where the tag is fetched from
+# Environment: TRX (default ~/trx-irem72-040, made by the branch stage as a clone of MultiCore), UP (default ~/Arcade-IremM72_MiSTer, at e54dee5), TAG (v0.4.0), BR (irem72-0.4.0), ORDER (core order, default 93), TRXUP (where the tag is fetched from
 # if missing), KEEP=1 (check: keep the lint directory), NOGHDL=1 (check: lint with the VHDL CPU as a black box). Idempotent: every stage can be run again.
 set -euo pipefail
 PLAN=${PLAN:-$(cd "$(dirname "$0")/.." && pwd)}
-TRX=${TRX:-$HOME/trx-irem72-0310}
+TRX=${TRX:-$HOME/trx-irem72-040}
 UP=${UP:-$HOME/Arcade-IremM72_MiSTer}
-TAG=${TAG:-v0.3.10}
-BR=${BR:-irem72-0.3.10}
+TAG=${TAG:-v0.4.0}
+BR=${BR:-irem72-0.4.0}
 ORDER=${ORDER:-93}
 TRXUP=${TRXUP:-git@github.com:Jondalar/TRX64U-MultiCore.git}
 D=$TRX/cores/irem72
 TPLTAG=v0.3.7      # the last tag with cores/snes and cores/neogeo: the host copy, the overlay stub and the layer 2 template come from it
-TPL=${TPL:-$PLAN/s0310_out/tpl}
+TPL=${TPL:-$PLAN/v0400_out/tpl}
 BOOT_BLOB=886c4cff075681ba3df1a55db1cf78de51772815
 fatal() { echo "FATAL: $*"; exit 1; }
 say() { echo "s9: $*"; }
 glue() { ls "$PLAN"/rtl/irem_*.v "$PLAN"/rtl/irem_machine.sv; }
 
-need_tree() { [ -d "$TRX/.git" ] && [ -f "$TRX/release/external_cores.txt" ] && [ -f "$TRX/host/bootrom_core_pkg.vhd" ] || fatal "$TRX is not a MultiCore v0.3.10 tree (no .git, release/external_cores.txt or host/bootrom_core_pkg.vhd)"; }
+need_tree() { [ -d "$TRX/.git" ] && [ -f "$TRX/release/external_cores.txt" ] && [ -f "$TRX/host/bootrom_core_pkg.vhd" ] || fatal "$TRX is not a MultiCore v0.4.0 tree (no .git, release/external_cores.txt or host/bootrom_core_pkg.vhd)"; }
 tag() { git -C "$TRX" rev-parse -q --verify "refs/tags/$1^{commit}" >/dev/null || git -C "$TRX" fetch -q "$TRXUP" "refs/tags/$1:refs/tags/$1" || fatal "fetch of the tag $1 from $TRXUP"; }
 template() {   # the parts of v0.3.7 the generators read, out of the tree's own history; the object ids are those of the released v0.3.7 core
   tag "$TPLTAG"
@@ -180,7 +180,7 @@ stage_commit() {
   git add host/layers.txt cores/irem72 ':!cores/irem72/app'          # the app is S10's own commit (scripts/s10.sh commit)
   if git diff --cached --quiet; then say "commit: nothing to commit"; else
     git -c user.name=OldMan2525 -c user.email=81668787+OldMan2525@users.noreply.github.com commit -q -F - <<'MSG'
-S9: Irem M72/M84 core on MultiCore v0.3.10: layer 2, glue, flat host copy, descriptor
+S9: Irem M72/M84 core on MultiCore v0.4.0: layer 2, glue, flat host copy, descriptor
 
 cores/irem72: rtl/ (Arcade-IremM72_MiSTer e54dee5 prepared copies + former VHDL V30 of 06fcfaf, NOTICE, SHA256SUMS, patch, files.tcl), trx/ (irem_core, irem_machine, DDR2 bridge,
 frame writer, audio, pads, registers, BRAM loader, clocks), layer2_irem72.v (generated from layer2_neogeo.v), irem_timing.tcl, mono/ (host copy of the SNES's with the core boot ROM,
@@ -191,7 +191,7 @@ MSG
   say "commit: OK ($(git ls-files cores/irem72 | wc -l) tracked files under cores/irem72)"
 }
 
-stage_help() { echo "s9: next: bash $PLAN/scripts/s10.sh install, commit; then bash $PLAN/scripts/v0310.sh build, pack (v0310.sh all does everything)"; }
+stage_help() { echo "s9: next: bash $PLAN/scripts/s10.sh install, commit; then bash $PLAN/scripts/v0400.sh build, pack (v0400.sh all does everything)"; }
 
 case "${1:-}" in
   branch)  stage_branch;;
